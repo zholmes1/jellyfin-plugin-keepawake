@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>macOS Keep Awake</title>
+</head>
+<body>
+    <div id="KeepAwakeConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="KeepAwakeConfigForm">
+                    <div class="verticalSection">
+                        <h2 class="sectionTitle">macOS Keep Awake</h2>
+                        <p>Stops this Mac from going to sleep while anyone is streaming. To see it working, run
+                            <code>pmset -g assertions | grep Jellyfin</code> in Terminal during playback.</p>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="KeepAwakeWhilePaused" type="checkbox" is="emby-checkbox" />
+                            <span>Keep awake while playback is paused</span>
+                        </label>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="PausedTimeoutMinutes">Paused timeout (minutes)</label>
+                        <input id="PausedTimeoutMinutes" type="number" is="emby-input" min="0" step="1" />
+                        <div class="fieldDescription">After a stream has been paused this long, it stops keeping the Mac awake. 0 = no limit.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ReleaseDelayMinutes">Stay awake after playback ends (minutes)</label>
+                        <input id="ReleaseDelayMinutes" type="number" is="emby-input" min="0" step="1" />
+                        <div class="fieldDescription">Gives you time to start the next episode or pick something else before the Mac is allowed to sleep.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="PreventSystemSleepOnAcPower" type="checkbox" is="emby-checkbox" />
+                            <span>Also block system sleep on AC power</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Adds a stronger assertion, the same as <code>caffeinate -s</code>. macOS honours it only when plugged in. Leave this off unless idle-sleep prevention alone isn't enough.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="KeepAwakeWithLidClosed" type="checkbox" is="emby-checkbox" />
+                            <span>Keep awake with the lid closed</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">While streaming, stops a MacBook from sleeping when its lid is closed
+                            (<code>pmset disablesleep</code>). Switches off automatically when the battery drops below about 22%.
+                            Needs a one-time setup: run <code>setup-lid-closed.sh</code> from the plugin's source folder.
+                            Without it, the Jellyfin log shows a warning when streaming starts.</div>
+                    </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '3e7682c1-ef2f-460b-9cb4-4c7a100f225a';
+                var page = document.querySelector('#KeepAwakeConfigPage');
+
+                function nonNegativeInt(selector) {
+                    var value = parseInt(page.querySelector(selector).value, 10);
+                    return isNaN(value) || value < 0 ? 0 : value;
+                }
+
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        page.querySelector('#KeepAwakeWhilePaused').checked = config.KeepAwakeWhilePaused;
+                        page.querySelector('#PausedTimeoutMinutes').value = config.PausedTimeoutMinutes;
+                        page.querySelector('#ReleaseDelayMinutes').value = config.ReleaseDelayMinutes;
+                        page.querySelector('#PreventSystemSleepOnAcPower').checked = config.PreventSystemSleepOnAcPower;
+                        page.querySelector('#KeepAwakeWithLidClosed').checked = config.KeepAwakeWithLidClosed;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                page.querySelector('#KeepAwakeConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        config.KeepAwakeWhilePaused = page.querySelector('#KeepAwakeWhilePaused').checked;
+                        config.PausedTimeoutMinutes = nonNegativeInt('#PausedTimeoutMinutes');
+                        config.ReleaseDelayMinutes = nonNegativeInt('#ReleaseDelayMinutes');
+                        config.PreventSystemSleepOnAcPower = page.querySelector('#PreventSystemSleepOnAcPower').checked;
+                        config.KeepAwakeWithLidClosed = page.querySelector('#KeepAwakeWithLidClosed').checked;
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>
