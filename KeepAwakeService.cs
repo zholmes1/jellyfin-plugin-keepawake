@@ -21,8 +21,8 @@ public sealed class KeepAwakeService : IHostedService, IDisposable
     private static readonly TimeSpan LidClosedRetryInterval = TimeSpan.FromMinutes(10);
 
     private const string LidClosedSetupHint =
-        "Run setup-lid-closed.sh from the plugin's source folder once to allow it, or turn off "
-        + "\"Keep awake with the lid closed\" in the plugin settings";
+        "Do the one-time setup at https://github.com/zholmes1/jellyfin-plugin-keepawake#lid-closed-mode, "
+        + "or turn off \"Keep awake with the lid closed\" in the plugin settings";
 
     private readonly ISessionManager _sessionManager;
     private readonly ILogger<KeepAwakeService> _logger;

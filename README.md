@@ -9,6 +9,21 @@ While at least one client is playing something, the plugin holds a macOS power a
 Assertions belong to the Jellyfin process, so if Jellyfin quits or crashes, macOS drops them right
 away. The Mac can't get stuck awake.
 
+## Install
+
+Works with Jellyfin 10.11 or newer on macOS.
+
+1. In Jellyfin, go to **Dashboard → Plugins → Manage Repositories** and add a repository with this URL:
+
+   ```
+   https://raw.githubusercontent.com/zholmes1/jellyfin-plugin-keepawake/main/manifest.json
+   ```
+
+2. Find **macOS Keep Awake** in the plugin catalog (category *General*) and install it.
+3. Restart Jellyfin (quit and reopen Jellyfin.app).
+
+New versions then appear in the catalog as updates.
+
 ## How it decides "streaming"
 
 - Any session with something playing counts (video, music, Live TV). It doesn't matter whether the
@@ -36,15 +51,20 @@ A power assertion can't stop a MacBook from sleeping when its lid closes. macOS'
 `SleepDisabled` flag can: `sudo pmset -a disablesleep 1`. With this setting on, the plugin sets that
 flag while streaming (following the same release delay) and clears it afterwards.
 
-**One-time setup.** Changing the flag needs root, so run this once in Terminal. It asks for your password:
+**One-time setup.** Changing the flag needs root, so run the setup script once in Terminal. It asks for your password.
+It's short, so read it before running it:
 
 ```sh
-./setup-lid-closed.sh
+curl -fsSLO https://raw.githubusercontent.com/zholmes1/jellyfin-plugin-keepawake/main/setup-lid-closed.sh
+less setup-lid-closed.sh
+bash setup-lid-closed.sh
 ```
+
+Then turn on **Keep awake with the lid closed** in the plugin's settings.
 
 It validates the rule with `visudo`, then installs `/etc/sudoers.d/jellyfin-keepawake`. That rule
 lets your user run exactly `/usr/bin/pmset -a disablesleep 1` and `… 0` without a password, and
-nothing else. To undo it, run `./setup-lid-closed.sh --remove`. If the rule is missing, the plugin logs a warning
+nothing else. To undo it, run `bash setup-lid-closed.sh --remove`. If the rule is missing, the plugin logs a warning
 and retries every 10 minutes. Installing the rule later works without restarting Jellyfin.
 
 **Safety.** Unlike an assertion, the flag outlives the process that set it. So:
@@ -74,16 +94,27 @@ pid 3734(jellyfin): [...] PreventUserIdleSystemSleep named: "Jellyfin: streaming
 The Jellyfin log also gets one line when sleep is blocked and one when it's allowed again.
 (`pmset` prints names in MacRoman, so accented titles look garbled there. The display is the only thing affected.)
 
-## Build & install
+## Building from source
 
-Requires the .NET SDK 9 or newer (`brew install dotnet`). Targets Jellyfin 10.11.
+Requires the .NET SDK 9 or newer (`brew install dotnet`).
 
 ```sh
 ./install.sh      # builds, then copies into ~/Library/Application Support/jellyfin/plugins
 ```
 
-Then restart Jellyfin (quit and reopen Jellyfin.app). To uninstall, delete the
-`macOS Keep Awake_*` folder from the plugins directory and restart.
+Then restart Jellyfin. To uninstall a build installed this way, delete the `macOS Keep Awake_*` folder
+from the plugins directory and restart.
+
+## Releasing
+
+Bump `<AssemblyVersion>` in the `.csproj` and `changelog` in `meta.json`, commit, then run:
+
+```sh
+./release.sh
+```
+
+It builds the plugin, zips the DLL with `meta.json`, publishes a GitHub release with the zip,
+and adds the version (with its MD5 checksum) to `manifest.json`, the file Jellyfin reads from the repository URL.
 
 ## Limitations
 

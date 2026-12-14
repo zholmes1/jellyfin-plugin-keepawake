@@ -1,6 +1,6 @@
 {
   "category": "General",
-  "changelog": "Optional lid-closed mode: keeps a MacBook awake with the lid shut while streaming (needs setup-lid-closed.sh).",
+  "changelog": "Lid-closed mode's setup hint (in the log and settings page) now links to the instructions on GitHub. First release available through the plugin repository.",
   "description": "Holds a macOS power assertion (like caffeinate) while anyone is streaming, so the server doesn't go to sleep mid-movie.",
   "guid": "3e7682c1-ef2f-460b-9cb4-4c7a100f225a",
   "name": "macOS Keep Awake",
