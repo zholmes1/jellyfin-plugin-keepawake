@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "3e7682c1-ef2f-460b-9cb4-4c7a100f225a",
+    "name": "macOS Keep Awake",
+    "description": "Holds a macOS power assertion (like caffeinate) while anyone is streaming, so the server doesn't go to sleep mid-movie.",
+    "overview": "Prevent macOS sleep while streaming",
+    "owner": "zholmes1",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.1.1.0",
+        "changelog": "Lid-closed mode's setup hint (in the log and settings page) now links to the instructions on GitHub. First release available through the plugin repository.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/zholmes1/jellyfin-plugin-keepawake/releases/download/v1.1.1.0/macos-keep-awake_1.1.1.0.zip",
+        "checksum": "c4d571493dec508c63011be292b313f3",
+        "timestamp": "2026-12-14T10:33:12Z"
+      }
+    ]
+  }
+]
